@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brasil-data-sdk"
+version = "0.1.0"
+description = "A lightweight Python client for Brazilian public data APIs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[project.urls]
+Repository = "https://github.com/Forlevize/brasil-data-sdk"
+
+[tool.setuptools.packages.find]
+where = ["src"]
