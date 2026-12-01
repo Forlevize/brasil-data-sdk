@@ -25,7 +25,7 @@ print(bcb.series(11, last=5))
 print(bcb.series(11, start="2025-01-01", end="2025-01-31"))
 ```
 
-Returns the upstream JSON payload without changing units or values. Check the SGS metadata for units and frequency. Upstream limits apply; daily series may require short date intervals. API failures raise `APIError`.
+Returns the upstream JSON payload without changing units or values. Check the SGS metadata for units and frequency. Upstream limits apply; daily series may require short date intervals. API failures raise `APIError`. If SGS returns persistent HTTP 304 for JSON, the SDK attempts the same query using CSV; values remain strings, with decimal commas normalized to dots.
 
 ## Companies, addresses and public procurement / Empresas, endereços e licitações
 

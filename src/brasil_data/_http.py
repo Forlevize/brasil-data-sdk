@@ -1,4 +1,8 @@
 import json
+import csv
+import io
+import re
+from datetime import datetime
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -8,13 +12,13 @@ class APIError(RuntimeError):
     """An upstream request failed or returned invalid JSON."""
 
 
-def get_json(url, params=None, *, timeout=20, headers=None):
+def _get(url, params=None, *, timeout=20, headers=None, parser=json.load, accept="application/json"):
     if params:
         url += "?" + urlencode(params)
     for attempt in range(2):
         request = Request(url, headers={
-            "Accept": "application/json",
-            "User-Agent": "brasil-data-sdk/0.2.2",
+            "Accept": accept,
+            "User-Agent": "brasil-data-sdk/0.2.3",
         })
         for name, value in (headers or {}).items():
             request.add_unredirected_header(name, value)
@@ -25,7 +29,7 @@ def get_json(url, params=None, *, timeout=20, headers=None):
             with urlopen(request, timeout=timeout) as response:
                 if response.status == 204:
                     return None
-                return json.load(response)
+                return parser(response)
         except HTTPError as exc:
             exc.close()
             if exc.code == 304 and not attempt:
@@ -35,3 +39,30 @@ def get_json(url, params=None, *, timeout=20, headers=None):
             raise APIError(f"HTTP {exc.code} from public data provider") from exc
         except (URLError, TimeoutError, ValueError, OSError) as exc:
             raise APIError("Public data request failed or returned invalid JSON") from exc
+
+
+def get_json(url, params=None, *, timeout=20, headers=None):
+    return _get(url, params, timeout=timeout, headers=headers)
+
+
+def _parse_sgs_csv(response):
+    text = response.read().decode("utf-8-sig")
+    reader = csv.DictReader(io.StringIO(text), delimiter=";")
+    if reader.fieldnames != ["data", "valor"]:
+        raise ValueError("Unexpected SGS CSV columns")
+    rows = []
+    for row in reader:
+        if None in row or row["data"] is None or row["valor"] is None:
+            raise ValueError("Malformed SGS CSV row")
+        datetime.strptime(row["data"], "%d/%m/%Y")
+        value = row["valor"].replace(",", ".")
+        if not re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", value):
+            raise ValueError("Unexpected SGS numeric value")
+        rows.append({"data": row["data"], "valor": value})
+    return rows
+
+
+def get_sgs_csv(url, params, *, timeout=20):
+    """Fetch the same SGS query in its alternate official CSV format."""
+    return _get(url, {**params, "formato": "csv"}, timeout=timeout,
+                parser=_parse_sgs_csv, accept="text/csv")

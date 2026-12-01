@@ -1,5 +1,6 @@
 from datetime import date
-from ._http import get_json
+from urllib.error import HTTPError
+from ._http import APIError, get_json, get_sgs_csv
 
 
 class BCB:
@@ -25,7 +26,13 @@ class BCB:
             if start_date > end_date:
                 raise ValueError("start cannot be after end")
             params.update(dataInicial=start_date.strftime("%d/%m/%Y"), dataFinal=end_date.strftime("%d/%m/%Y"))
-        return get_json(path, params, timeout=self.timeout)
+        try:
+            return get_json(path, params, timeout=self.timeout)
+        except APIError as exc:
+            if not isinstance(exc.__cause__, HTTPError) or exc.__cause__.code != 304:
+                raise
+            # Preserve the exact requested series, range or observation count.
+            return get_sgs_csv(path, params, timeout=self.timeout)
 
     def selic_target(self, *, last=1):
         """SGS 432, policy target in percent per year."""

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 (2026-12-01)
+- On persistent HTTP 304 from SGS JSON, try the same query in CSV format and normalize its fields to the existing response shape.
+- Validate CSV columns, dates and numeric values; do not synthesize missing observations.
+
 ## 0.2.2 (2026-12-01)
 - Retry unexpected HTTP 304 once with explicit cache revalidation headers; never fabricate a response body.
 - Add tests for recovery and persistent HTTP 304.
