@@ -30,13 +30,15 @@ class ExpansionTests(unittest.TestCase):
         PNCP().publications("2025-01-01", "2025-01-07", 6, uf="sp", municipality=3550308, page=2)
         get.assert_called_once_with(PNCP.BASE + "/contratacoes/publicacao",
             {"dataInicial": "20250101", "dataFinal": "20250107", "codigoModalidadeContratacao": 6,
-             "pagina": 2, "uf": "SP", "codigoMunicipioIbge": "3550308"}, timeout=30)
+             "pagina": 2, "tamanhoPagina": 10, "uf": "SP", "codigoMunicipioIbge": "3550308"}, timeout=60)
 
     def test_pncp_invalid(self):
         for args, kwargs in [
             (("2025-01-07", "2025-01-01", 6), {}),
             (("2025-01-01", "2025-01-07", 6), {"uf": "XX"}),
             (("2025-01-01", "2025-01-07", 6), {"page": 0}),
+            (("2025-01-01", "2025-01-07", 6), {"page_size": 51}),
+            (("2025-01-01", "2025-01-07", 6), {"page_size": 9}),
         ]:
             with self.subTest(args=args, kwargs=kwargs), self.assertRaises(ValueError):
                 PNCP().publications(*args, **kwargs)

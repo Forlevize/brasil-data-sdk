@@ -2,6 +2,10 @@ import json
 import csv
 import io
 import re
+import socket
+import ssl
+from http.client import HTTPException
+from urllib.parse import urlsplit
 from datetime import datetime
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -15,10 +19,11 @@ class APIError(RuntimeError):
 def _get(url, params=None, *, timeout=20, headers=None, parser=json.load, accept="application/json"):
     if params:
         url += "?" + urlencode(params)
+    host = urlsplit(url).hostname or 'provider'
     for attempt in range(2):
         request = Request(url, headers={
             "Accept": accept,
-            "User-Agent": "brasil-data-sdk/0.2.3",
+            "User-Agent": "brasil-data-sdk/0.2.4",
         })
         for name, value in (headers or {}).items():
             request.add_unredirected_header(name, value)
@@ -37,8 +42,23 @@ def _get(url, params=None, *, timeout=20, headers=None, parser=json.load, accept
             if exc.code == 304:
                 raise APIError("HTTP 304 from public data provider after cache revalidation; no response body available") from exc
             raise APIError(f"HTTP {exc.code} from public data provider") from exc
-        except (URLError, TimeoutError, ValueError, OSError) as exc:
-            raise APIError("Public data request failed or returned invalid JSON") from exc
+        except URLError as exc:
+            reason = exc.reason
+            if isinstance(reason, TimeoutError):
+                message = f"Timeout connecting to {host} ({timeout}s)"
+            elif isinstance(reason, ssl.SSLError):
+                message = f"TLS connection error from {host} ({type(reason).__name__})"
+            elif isinstance(reason, socket.gaierror):
+                message = f"DNS resolution failed for {host}"
+            else:
+                message = f"Connection to {host} failed ({type(reason).__name__})"
+            raise APIError(message) from exc
+        except TimeoutError as exc:
+            raise APIError(f"Timeout reading response from {host} ({timeout}s)") from exc
+        except (ValueError, UnicodeError) as exc:
+            raise APIError(f"Invalid response format from {host} ({type(exc).__name__})") from exc
+        except (OSError, HTTPException) as exc:
+            raise APIError(f"Response transport failed from {host} ({type(exc).__name__})") from exc
 
 
 def get_json(url, params=None, *, timeout=20, headers=None):

@@ -37,7 +37,7 @@ print(br.cnpj("19.131.243/0001-97"))
 print(br.cep("01310-930"))
 
 # Published electronic auctions (modality 6), one page
-page = PNCP().publications("2025-01-01", "2025-01-07", 6, uf="SP")
+page = PNCP(timeout=60).publications("2025-01-01", "2025-01-07", 6, uf="SP", page_size=10)
 print(page)
 
 bcb = BCB()
@@ -46,7 +46,7 @@ print(bcb.ipca(last=12))   # monthly percentage changes
 print(bcb.usd_brl())       # selling exchange rate
 ```
 
-CNPJ format accepts alphanumeric registrations (last two positions must be digits). The SDK does not verify check digits. PNCP returns the original pagination envelope or None for HTTP 204; increment page as required. Respect source limits, do not assume a published tender is still open, and avoid unnecessary collection of personal data returned by upstream services.
+CNPJ format accepts alphanumeric registrations (last two positions must be digits). The SDK does not verify check digits. PNCP returns the original pagination envelope or None for HTTP 204; increment page as required. `page_size` defaults to 10 (allowed range 10–50); the socket timeout defaults to 60 seconds. For slow upstream queries, try a shorter date range. A timeout is not an empty result. Respect source limits, do not assume a published tender is still open, and avoid unnecessary collection of personal data returned by upstream services.
 
 ## Federal transparency / Transparência federal
 

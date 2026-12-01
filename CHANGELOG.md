@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 (2026-12-01)
+- PNCP publication queries now request 10 results by default, with configurable page size (10–50) and a 60-second socket timeout.
+- Distinguish connection, DNS, TLS, timeout, malformed response and transport errors.
+
 ## 0.2.3 (2026-12-01)
 - On persistent HTTP 304 from SGS JSON, try the same query in CSV format and normalize its fields to the existing response shape.
 - Validate CSV columns, dates and numeric values; do not synthesize missing observations.
