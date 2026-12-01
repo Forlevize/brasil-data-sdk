@@ -7,4 +7,4 @@ from .transparency import Transparency
 from ._http import APIError
 
 __all__ = ["IBGE", "BCB", "BrasilAPI", "PNCP", "Transparency", "APIError"]
-__version__ = "0.3.0"
+__version__ = "0.3.1"

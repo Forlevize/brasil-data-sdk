@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from urllib.error import HTTPError
 from ._http import APIError, get_json, get_sgs_csv
 
@@ -35,8 +35,33 @@ class BCB:
             return get_sgs_csv(path, params, timeout=self.timeout)
 
     def selic_target(self, *, last=1):
-        """SGS 432, policy target in percent per year."""
+        """SGS 432 latest returned rows; for a date-bounded rate use selic_as_of()."""
         return self.series(432, last=last)
+
+    def selic_as_of(self, *, as_of=None, last=1):
+        """Return up to last SGS 432 observations no later than a reference date.
+
+        Default reference date is today's date in Brasilia (UTC-03:00).
+        Unlike selic_target(), this explicitly excludes future observations.
+        """
+        today = datetime.now(timezone(timedelta(hours=-3))).date()
+        cutoff = today if as_of is None else date.fromisoformat(as_of)
+        if cutoff > today:
+            raise ValueError("as_of cannot be in the future")
+        if type(last) is not int or not 1 <= last <= 120:
+            raise ValueError("last must be between 1 and 120")
+        start = cutoff - timedelta(days=2 * last + 14)
+        rows = self.series(432, start=start.isoformat(), end=cutoff.isoformat())
+        try:
+            dated = [(datetime.strptime(row["data"], "%d/%m/%Y").date(), row)
+                     for row in (rows or [])]
+        except (ValueError, TypeError, KeyError) as exc:
+            raise APIError("Unexpected date in SGS 432 response") from exc
+        eligible = sorted((pair for pair in dated if start <= pair[0] <= cutoff),
+                          key=lambda pair: pair[0])
+        if not eligible:
+            raise APIError("No SGS 432 observations in the requested historical window")
+        return [row for _, row in eligible[-last:]]
 
     def ipca(self, *, last=12):
         """SGS 433, monthly percentage change."""

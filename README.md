@@ -41,7 +41,7 @@ page = PNCP(timeout=60).publications("2025-01-01", "2025-01-07", 6, uf="SP", pag
 print(page)
 
 bcb = BCB()
-print(bcb.selic_target())  # annual percentage
+print(bcb.selic_as_of())  # latest observation no later than today, annual percentage
 print(bcb.ipca(last=12))   # monthly percentage changes
 print(bcb.usd_brl())       # selling exchange rate
 ```
@@ -63,7 +63,7 @@ print(Transparency().amendments(year=2025, page=1))
 Connect Claude Desktop, Claude Code, Cursor or another compatible MCP host to Brazilian public data using the optional local server. See the [MCP setup guide](docs/mcp.md).
 
 ```bash
-python -m pip install "brasil-data-sdk[mcp]>=0.3.0"
+python -m pip install "brasil-data-sdk[mcp]>=0.3.1"
 ```
 
 The server exposes read-only tools with source information and bounded queries. No hosted service or AI API key is required. The Transparency tool requires a separate government API key and has not yet been verified against the live service.

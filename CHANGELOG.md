@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (2026-12-01)
+- Add date-bounded Selic lookup to avoid presenting future SGS observations as current.
+- Offload blocking upstream requests to worker threads so MCP tools do not block the event loop.
+- Expose configurable PNCP page size and page coverage; discourage unrequested bulk pagination.
+- Add regression tests for historical Selic, MCP responsiveness and pagination.
+
 ## 0.3.0 (2026-12-01)
 - Add an optional local MCP server for AI assistants with seven read-only tools.
 - Include source metadata, bounded requests, and minimized company and procurement responses.
