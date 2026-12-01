@@ -6,10 +6,10 @@ SDK Python não oficial para acessar dados públicos brasileiros. Suporta IBGE, 
 
 ## Quick start / Como começar
 
-Python 3.10+. Install from the source checkout (not yet published to PyPI):
+Python 3.10+. Install from PyPI:
 
 ```bash
-python -m pip install .
+python -m pip install brasil-data-sdk
 ```
 
 ```python

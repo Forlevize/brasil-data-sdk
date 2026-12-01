@@ -8,17 +8,17 @@ class ExpansionTests(unittest.TestCase):
     @patch("brasil_data.brasilapi.get_json")
     def test_cnpj(self, get):
         BrasilAPI().cnpj("19.131.243/0001-97")
-        get.assert_called_once_with(BrasilAPI.BASE + "/cnpj/v1/19131243000197", timeout=20)
+        get.assert_called_once_with("https://brasilapi.com.br/api/cnpj/v1/19131243000197", timeout=20)
 
     @patch("brasil_data.brasilapi.get_json")
     def test_alphanumeric_cnpj(self, get):
         BrasilAPI().cnpj("AB.CDE.FGH/IJKL-12")
-        get.assert_called_once_with(BrasilAPI.BASE + "/cnpj/v1/ABCDEFGHIJKL12", timeout=20)
+        get.assert_called_once_with("https://brasilapi.com.br/api/cnpj/v1/ABCDEFGHIJKL12", timeout=20)
 
     @patch("brasil_data.brasilapi.get_json")
     def test_cep(self, get):
         BrasilAPI().cep("01310-930")
-        get.assert_called_once_with(BrasilAPI.BASE + "/cep/v1/01310930", timeout=20)
+        get.assert_called_once_with("https://brasilapi.com.br/api/cep/v1/01310930", timeout=20)
 
     def test_bad_identifiers(self):
         for method, value in [(BrasilAPI().cep, "123"), (BrasilAPI().cep, 1310930), (BrasilAPI().cnpj, "bad")]:

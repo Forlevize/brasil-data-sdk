@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-01)
+- Fixed missing `/api` prefix in BrasilAPI CEP and CNPJ URLs.
+- Regression tests now assert absolute provider URLs independently of client configuration.
+- Updated installation instructions for PyPI.
+
 ## 0.2.0 (2026-12-01)
 - Added BrasilAPI CNPJ and CEP clients.
 - Added PNCP publication search with pagination and geographic filters.

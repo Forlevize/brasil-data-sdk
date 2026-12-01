@@ -11,7 +11,7 @@ class APIError(RuntimeError):
 def get_json(url, params=None, *, timeout=20, headers=None):
     if params:
         url += "?" + urlencode(params)
-    request = Request(url, headers={"Accept": "application/json", "User-Agent": "brasil-data-sdk/0.2.0"})
+    request = Request(url, headers={"Accept": "application/json", "User-Agent": "brasil-data-sdk/0.2.1"})
     for name, value in (headers or {}).items():
         request.add_unredirected_header(name, value)
     try:

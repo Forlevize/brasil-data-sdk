@@ -4,7 +4,7 @@ from ._validation import cep_code, cnpj_code
 
 
 class BrasilAPI:
-    BASE = "https://brasilapi.com.br"
+    BASE = "https://brasilapi.com.br/api"
 
     def __init__(self, *, timeout=20):
         self.timeout = timeout
