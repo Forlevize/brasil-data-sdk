@@ -26,3 +26,15 @@ class BCB:
                 raise ValueError("start cannot be after end")
             params.update(dataInicial=start_date.strftime("%d/%m/%Y"), dataFinal=end_date.strftime("%d/%m/%Y"))
         return get_json(path, params, timeout=self.timeout)
+
+    def selic_target(self, *, last=1):
+        """SGS 432, policy target in percent per year."""
+        return self.series(432, last=last)
+
+    def ipca(self, *, last=12):
+        """SGS 433, monthly percentage change."""
+        return self.series(433, last=last)
+
+    def usd_brl(self, *, last=1):
+        """SGS 1, daily US dollar selling rate."""
+        return self.series(1, last=last)

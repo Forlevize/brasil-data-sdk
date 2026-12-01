@@ -1,8 +1,8 @@
 # Brasil Data SDK
 
-Lightweight, unofficial Python SDK for Brazilian public data. No third-party runtime dependencies or API keys for the current endpoints.
+Lightweight, unofficial Python SDK for Brazilian public data. No third-party runtime dependencies. Only the Transparency client requires an API key.
 
-SDK Python não oficial para acessar dados públicos brasileiros. Atualmente suporta a API de Localidades do IBGE e séries SGS do Banco Central.
+SDK Python não oficial para acessar dados públicos brasileiros. Suporta IBGE, Banco Central, BrasilAPI, PNCP e Portal da Transparência.
 
 ## Quick start / Como começar
 
@@ -27,10 +27,44 @@ print(bcb.series(11, start="2025-01-01", end="2025-01-31"))
 
 Returns the upstream JSON payload without changing units or values. Check the SGS metadata for units and frequency. Upstream limits apply; daily series may require short date intervals. API failures raise `APIError`.
 
+## Companies, addresses and public procurement / Empresas, endereços e licitações
+
+```python
+from brasil_data import BrasilAPI, PNCP, BCB
+
+br = BrasilAPI()
+print(br.cnpj("19.131.243/0001-97"))
+print(br.cep("01310-930"))
+
+# Published electronic auctions (modality 6), one page
+page = PNCP().publications("2025-01-01", "2025-01-07", 6, uf="SP")
+print(page)
+
+bcb = BCB()
+print(bcb.selic_target())  # annual percentage
+print(bcb.ipca(last=12))   # monthly percentage changes
+print(bcb.usd_brl())       # selling exchange rate
+```
+
+CNPJ format accepts alphanumeric registrations (last two positions must be digits). The SDK does not verify check digits. PNCP returns the original pagination envelope or None for HTTP 204; increment page as required. Respect source limits, do not assume a published tender is still open, and avoid unnecessary collection of personal data returned by upstream services.
+
+## Federal transparency / Transparência federal
+
+Obtain a key from the [official registration page](https://portaldatransparencia.gov.br/api-de-dados/cadastrar-email) and set the environment variable `PORTAL_TRANSPARENCIA_API_KEY`. Never commit the key.
+
+```python
+from brasil_data import Transparency
+
+print(Transparency().amendments(year=2025, page=1))
+```
+
 ## Sources / Fontes
 
 - [IBGE Localidades](https://servicodados.ibge.gov.br/api/docs/localidades)
 - [Banco Central — Dados Abertos](https://dadosabertos.bcb.gov.br/)
+- [BrasilAPI (community project)](https://brasilapi.com.br/docs)
+- [PNCP consultation API](https://pncp.gov.br/api/consulta/swagger-ui/index.html)
+- [Portal da Transparência](https://api.portaldatransparencia.gov.br/swagger-ui/index.html)
 
 The MIT license covers SDK code only, not upstream data. Consult each source's terms and attribution requirements. This is an independent project and not affiliated with government agencies.
 
