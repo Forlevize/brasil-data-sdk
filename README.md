@@ -1,6 +1,6 @@
 # Brasil Data SDK
 
-Lightweight, unofficial Python SDK for Brazilian public data. No third-party runtime dependencies. Only the Transparency client requires an API key.
+Lightweight, unofficial Python SDK for Brazilian public data. The core SDK has no third-party runtime dependencies; MCP support is optional. Only the Transparency client requires an API key.
 
 SDK Python não oficial para acessar dados públicos brasileiros. Suporta IBGE, Banco Central, BrasilAPI, PNCP e Portal da Transparência.
 
@@ -57,6 +57,16 @@ from brasil_data import Transparency
 
 print(Transparency().amendments(year=2025, page=1))
 ```
+
+## MCP — AI assistants / Assistentes de IA
+
+Connect Claude Desktop, Claude Code, Cursor or another compatible MCP host to Brazilian public data using the optional local server. See the [MCP setup guide](docs/mcp.md).
+
+```bash
+python -m pip install "brasil-data-sdk[mcp]>=0.3.0"
+```
+
+The server exposes read-only tools with source information and bounded queries. No hosted service or AI API key is required. The Transparency tool requires a separate government API key and has not yet been verified against the live service.
 
 ## Sources / Fontes
 

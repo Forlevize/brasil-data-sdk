@@ -23,7 +23,7 @@ def _get(url, params=None, *, timeout=20, headers=None, parser=json.load, accept
     for attempt in range(2):
         request = Request(url, headers={
             "Accept": accept,
-            "User-Agent": "brasil-data-sdk/0.2.4",
+            "User-Agent": "brasil-data-sdk/0.3.0",
         })
         for name, value in (headers or {}).items():
             request.add_unredirected_header(name, value)

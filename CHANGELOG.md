@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2026-12-01)
+- Add an optional local MCP server for AI assistants with seven read-only tools.
+- Include source metadata, bounded requests, and minimized company and procurement responses.
+- Add MCP stdio integration tests and documentation; keep the core SDK dependency-free.
+
 ## 0.2.4 (2026-12-01)
 - PNCP publication queries now request 10 results by default, with configurable page size (10–50) and a 60-second socket timeout.
 - Distinguish connection, DNS, TLS, timeout, malformed response and transport errors.
